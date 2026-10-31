@@ -23,15 +23,14 @@ public class IntList {
     /** Returns a copy of L, but with all instances of a replaced by b.
      *  Does not modify the passed list. Recursive. */
     public static IntList replaceRND(IntList L, int a, int b) {
+        if (L == null) {
+            return null;
+        }
         int first = L.first;
         if (L.first == a) {
             first = b;
         }
-        if (L.rest != null) {
-            return new IntList(first, replaceRND(L.rest, a, b));
-        } else {
-            return new IntList(first, null);
-        }
+        return new IntList(first, replaceRND(L.rest, a, b));
     }
 
     /** Replaces all instances of a with b in L.
@@ -51,7 +50,16 @@ public class IntList {
      *  If the sequence is already a stair, does nothing. Returns this list.
      *  Example: [2, 5, 3].stairify() results in [2, 3, 4, 5, 4, 3]. */
     public IntList stairify() {
-        // TODO: Fill in this method (extra, exam-level practice)
+        IntList p = this;
+        while (p.rest != null) {
+            long difference = (long) p.rest.first - p.first;
+            if (difference > 1) {
+                p.rest = new IntList(p.first + 1, p.rest);
+            } else if (difference < -1) {
+                p.rest = new IntList(p.first - 1, p.rest);
+            }
+            p = p.rest;
+        }
         return this;
     }
 
