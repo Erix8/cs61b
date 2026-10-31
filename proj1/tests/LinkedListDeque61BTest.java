@@ -1,5 +1,6 @@
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -7,6 +8,9 @@ import static com.google.common.truth.Truth.assertWithMessage;
 
 /** Performs some basic linked list tests. */
 public class LinkedListDeque61BTest {
+
+    private final List<Integer> answerList = List.of(41, 42, 43);
+    
     private Deque61B<Integer> createEmptyDeque() {
         return new LinkedListDeque61B<>();
     }
@@ -32,7 +36,7 @@ public class LinkedListDeque61BTest {
         lld.addFirst(43);
         lld.addFirst(42);
         lld.addFirst(41);
-        assertThat(lld.toList()).containsExactly(41, 42, 43).inOrder();
+        assertThat(lld.toList()).isEqualTo(answerList);
     }
 
     @Test
@@ -41,7 +45,7 @@ public class LinkedListDeque61BTest {
         lld.addLast(41);
         lld.addLast(42);
         lld.addLast(43);
-        assertThat(lld.toList()).containsExactly(41, 42, 43).inOrder();
+        assertThat(lld.toList()).isEqualTo(answerList);
     }
 
     @Test
@@ -237,14 +241,14 @@ public class LinkedListDeque61BTest {
     public void toListNonEmptyTest() {
         // toList works with non-empty deque
         Deque61B<Integer> lld = createTestDeque();
-        assertThat(lld.toList()).containsExactly(41, 42, 43).inOrder();
+        assertThat(lld.toList()).isEqualTo(answerList);
     }
 
     @Test
     public void addFirstAfterRemoveTest() {
         // Add elements to a deque and remove them all, then check that addFirst still works.
         Deque61B<Integer> lld = createTestDeque();
-        assertThat(lld.toList()).containsExactly(41, 42, 43).inOrder();
+        assertThat(lld.toList()).isEqualTo(answerList);
         emptyTestDeque(lld);
         assertThat(lld.toList()).isEmpty();
         lld.addFirst(42);
@@ -255,7 +259,7 @@ public class LinkedListDeque61BTest {
     public void addLastAfterRemoveTest() {
         // Add elements to a deque and remove them all, then check that addLast still works.
         Deque61B<Integer> lld = createTestDeque();
-        assertThat(lld.toList()).containsExactly(41, 42, 43).inOrder();
+        assertThat(lld.toList()).isEqualTo(answerList);
         emptyTestDeque(lld);
         assertThat(lld.toList()).isEmpty();
         lld.addLast(42);
