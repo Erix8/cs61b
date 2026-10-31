@@ -12,20 +12,37 @@ public class IntList {
     /** Replaces all instances of a with b in L.
      *  Modifies the passed list. Iterative (no recursion allowed). */
     public static void replaceID(IntList L, int a, int b) {
-        // TODO: Fill in this method (destructive, iterative)
+        while (L != null) {
+            if (L.first == a) {
+                L.first = b;
+            }
+            L = L.rest;
+        }
     }
 
     /** Returns a copy of L, but with all instances of a replaced by b.
      *  Does not modify the passed list. Recursive. */
     public static IntList replaceRND(IntList L, int a, int b) {
-        // TODO: Fill in this method (non-destructive, recursive)
-        return null;
+        int first = L.first;
+        if (L.first == a) {
+            first = b;
+        }
+        if (L.rest != null) {
+            return new IntList(first, replaceRND(L.rest, a, b));
+        } else {
+            return new IntList(first, null);
+        }
     }
 
     /** Replaces all instances of a with b in L.
      *  Modifies the passed list. Recursive. */
     public static void replaceRD(IntList L, int a, int b) {
-        // TODO: Fill in this method (destructive, recursive)
+        if (L != null) {
+            if (L.first == a) {
+                L.first = b;
+            }
+            replaceRD(L.rest, a, b);
+        }
     }
 
     /** Adds nodes to this list so that the resulting sequence is a stair,
