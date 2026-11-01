@@ -6,16 +6,27 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
     private T[] items;
     private int size;
     private int nextFirst, nextLast;
+    private static final int SCALE_FACTOR = 2;
 
-    private T[] createEmptyArray(int size) {
-        return (T[]) new Object[size];
+    private T[] createEmptyArray(int arraySize) {
+        return (T[]) new Object[arraySize];
     }
 
     public ArrayDeque61B() {
         items = createEmptyArray(8);
-        nextFirst = 2;
-        nextLast = 3;
+        nextFirst = 7;
+        nextLast = 0;
         size = 0;
+    }
+
+    private void resize(int newSize) {
+        T[] newArray = createEmptyArray(newSize);
+        for (int i = 0; i < size; ++i) {
+            newArray[i] = get(i);
+        }
+        items = newArray;
+        nextFirst = newSize - 1;
+        nextLast = size;
     }
 
     /**
@@ -25,6 +36,9 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public void addFirst(T x) {
+        if (size == items.length) {
+            resize(items.length * SCALE_FACTOR);
+        }
         items[nextFirst] = x;
         nextFirst = (nextFirst - 1 + items.length) % items.length;
         size += 1;
@@ -37,6 +51,9 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public void addLast(T x) {
+        if (size == items.length) {
+            resize(items.length * SCALE_FACTOR);
+        }
         items[nextLast] = x;
         nextLast = (nextLast + 1) % items.length;
         size += 1;
@@ -50,7 +67,7 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
     @Override
     public List<T> toList() {
         List<T> returnList = new ArrayList<>();
-        for (int i=0; i<size; ++i) {
+        for (int i = 0; i < size; ++i) {
             returnList.add(get(i));
         }
         return returnList;
@@ -124,6 +141,9 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
         if (size == 0) {
             return null;
         }
+        if (items.length >= 16 && size <= items.length / 4) {
+            resize(items.length / SCALE_FACTOR);
+        }
         int first = getFirstIndex();
         T oldFirst = items[first];
         nextFirst = first;
@@ -141,6 +161,9 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
     public T removeLast() {
         if (size == 0) {
             return null;
+        }
+        if (items.length >= 16 && size <= items.length / 4) {
+            resize(items.length / SCALE_FACTOR);
         }
         int last = getLastIndex();
         T oldLast = items[last];
@@ -186,7 +209,5 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
         ad.addLast(0);   // [0]
         ad.addLast(1);   // [0, 1]
         ad.addFirst(-1); // [-1, 0, 1]
-        ad.addFirst(-2);
-        ad.addFirst(-3);
     }
 }

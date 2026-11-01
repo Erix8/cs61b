@@ -26,6 +26,14 @@ public class ArrayDeque61BTest {
         ad.removeLast();
     }
 
+    private Deque61B<Integer> createLargeTestDeque() {
+        Deque61B<Integer> ad = createEmptyDeque();
+        for (int i = 0; i < 8; ++i) {
+            ad.addLast(i);
+        }
+        return ad;
+    }
+
     @Test
     public void addFirstFromEmptyTest() {
         // Check addFirst on an empty deque.
@@ -33,6 +41,16 @@ public class ArrayDeque61BTest {
         ad.addFirst(43);
         ad.addFirst(42);
         ad.addFirst(41);
+        assertThat(ad.toList()).isEqualTo(answerList);
+    }
+
+    @Test
+    public void addLastFromEmptyTest() {
+        // Check addFirst on an empty deque.
+        Deque61B<Integer> ad = createEmptyDeque();
+        ad.addLast(41);
+        ad.addLast(42);
+        ad.addLast(43);
         assertThat(ad.toList()).isEqualTo(answerList);
     }
 
@@ -53,7 +71,23 @@ public class ArrayDeque61BTest {
     }
 
     @Test
-    public void addFirstAfterRemoveEmptyTest() {
+    public void addFirstTriggerResizeTest() {
+        // Check that addFirst works when called on a full underlying array
+        Deque61B<Integer> ad = createLargeTestDeque();
+        ad.addFirst(-1);
+        assertThat(ad.toList()).containsExactly(-1, 0, 1, 2, 3, 4, 5, 6, 7).inOrder();
+    }
+
+    @Test
+    public void addLastTriggerResizeTest() {
+        // Check that addLast works when called on a full underlying array
+        Deque61B<Integer> ad = createLargeTestDeque();
+        ad.addLast(8);
+        assertThat(ad.toList()).containsExactly(0, 1, 2, 3, 4, 5, 6, 7, 8).inOrder();
+    }
+
+    @Test
+    public void addFirstAfterRemoveToEmptyTest() {
         // Add elements to a deque and remove them all, then check that addFirst still works.
         Deque61B<Integer> ad = createTestDeque();
         emptyTestDeque(ad);
@@ -62,7 +96,7 @@ public class ArrayDeque61BTest {
     }
 
     @Test
-    public void addLastAfterRemoveEmptyTest() {
+    public void addLastAfterRemoveToEmptyTest() {
         // Add elements to a deque and remove them all, then check that addLast still works.
         Deque61B<Integer> ad = createTestDeque();
         emptyTestDeque(ad);
@@ -144,6 +178,49 @@ public class ArrayDeque61BTest {
         assertThat(ad.toList()).containsExactly(42, 43).inOrder();
         assertThat(ad.removeLast()).isEqualTo(43);
         assertThat(ad.toList()).containsExactly(42).inOrder();
+    }
+
+    @Test
+    public void removeFirstTriggerResizeTest() {
+        // Called when usage factor is <= 25% and array size > 8.
+        // Checks that the array resizes appropriately.
+
+        Deque61B<Integer> ad = createEmptyDeque();
+        for (int i = 0; i < 20; i++) {
+            ad.addLast(i);
+        }
+        for (int i = 0; i < 17; i++) {
+            assertThat(ad.removeFirst()).isEqualTo(i);
+        }
+
+        assertThat(ad.size()).isEqualTo(3);
+        assertThat(ad.toList()).containsExactly(17, 18, 19).inOrder();
+        assertThat(ad.getFirst()).isEqualTo(17);
+        assertThat(ad.getLast()).isEqualTo(19);
+
+        ad.addFirst(16);
+        ad.addLast(20);
+        assertThat(ad.toList())
+                .containsExactly(16, 17, 18, 19, 20).inOrder();
+    }
+
+    @Test
+    public void removeLastTriggerResizeTest() {
+        // Called when usage factor is <= 25% and array size > 8.
+        // Checks that the array resizes appropriately.
+
+        Deque61B<Integer> ad = createEmptyDeque();
+        for (int i = 0; i < 20; i++) {
+            ad.addLast(i);
+        }
+        for (int i = 19; i > 2; i--) {
+            assertThat(ad.removeLast()).isEqualTo(i);
+        }
+
+        assertThat(ad.size()).isEqualTo(3);
+        assertThat(ad.toList()).containsExactly(0, 1, 2).inOrder();
+        assertThat(ad.getFirst()).isEqualTo(0);
+        assertThat(ad.getLast()).isEqualTo(2);
     }
 
     @Test
@@ -273,5 +350,15 @@ public class ArrayDeque61BTest {
         // Check that isEmpty works on a non-empty deque.
         Deque61B<Integer> ad = createTestDeque();
         assertThat(ad.isEmpty()).isFalse();
+    }
+
+    @Test
+    public void resizeUpAndResizeDownTest() {
+        // Trigger a resize up and then a resize down in the same test.
+        Deque61B<Integer> ad = createLargeTestDeque();
+        ad.addFirst(-1);
+        assertThat(ad.toList()).containsExactly(-1, 0, 1, 2, 3, 4, 5, 6, 7).inOrder();
+        ad.removeLast();
+        assertThat(ad.toList()).containsExactly(-1, 0, 1, 2, 3, 4, 5, 6).inOrder();
     }
 }
