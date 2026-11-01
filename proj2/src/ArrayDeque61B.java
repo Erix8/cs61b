@@ -1,5 +1,9 @@
+import org.jspecify.annotations.NonNull;
+
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 public class ArrayDeque61B<T> implements Deque61B<T> {
 
@@ -209,5 +213,88 @@ public class ArrayDeque61B<T> implements Deque61B<T> {
         ad.addLast(0);   // [0]
         ad.addLast(1);   // [0, 1]
         ad.addFirst(-1); // [-1, 0, 1]
+    }
+
+    /**
+     * Returns an iterator over elements of type {@code T}.
+     *
+     * @return an Iterator.
+     */
+    @Override
+    public @NonNull Iterator<T> iterator() {
+        return new ArrayDeque61BIterator();
+    }
+
+    private class ArrayDeque61BIterator implements Iterator<T> {
+        private int curIndex;
+
+        public ArrayDeque61BIterator() {
+            curIndex = 0;
+        }
+
+        /**
+         * Returns {@code true} if the iteration has more elements.
+         * (In other words, returns {@code true} if {@link #next} would
+         * return an element rather than throwing an exception.)
+         *
+         * @return {@code true} if the iteration has more elements
+         */
+        @Override
+        public boolean hasNext() {
+            return curIndex < size;
+        }
+
+        /**
+         * Returns the next element in the iteration.
+         *
+         * @return the next element in the iteration
+         * @throws NoSuchElementException if the iteration has no more elements
+         */
+        @Override
+        public T next() {
+            if (!hasNext()) {
+                throw new NoSuchElementException();
+            }
+            T returnItem = get(curIndex);
+            curIndex += 1;
+            return returnItem;
+        }
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof Deque61B<?> otherDeque)) {
+            return false;
+        }
+        if (size() != otherDeque.size()) {
+            return false;
+        }
+
+        Iterator<T> left = iterator();
+        Iterator<?> right = otherDeque.iterator();
+        while (left.hasNext()) {
+            if (!left.next().equals(right.next())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder result = new StringBuilder("[");
+        String separator = "";
+
+        for (T ele : this) {
+            result.append(separator);
+            result.append(ele);
+            separator = ", ";
+        }
+
+        result.append("]");
+        return result.toString();
     }
 }
