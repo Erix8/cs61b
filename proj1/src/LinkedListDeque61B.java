@@ -21,8 +21,8 @@ public class LinkedListDeque61B<T> implements Deque61B<T> {
         }
     }
 
-    private Node sentinel;
-    public int size;
+    private final Node sentinel;
+    private int size;
 
     public LinkedListDeque61B() {
         size = 0;
@@ -159,8 +159,8 @@ public class LinkedListDeque61B<T> implements Deque61B<T> {
         }
     }
 
-    private boolean validIndex(int index) {
-        return index < size && index > 0;
+    private boolean invalidIndex(int index) {
+        return index >= size || index < 0;
     }
 
     /**
@@ -174,7 +174,7 @@ public class LinkedListDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public T get(int index) {
-        if (!validIndex(index)) {
+        if (invalidIndex(index)) {
             return null;
         }
         Node p = sentinel.next;
@@ -204,7 +204,7 @@ public class LinkedListDeque61B<T> implements Deque61B<T> {
      */
     @Override
     public T getRecursive(int index) {
-        if (!validIndex(index)) {
+        if (invalidIndex(index)) {
             return null;
         }
         return getRecursive(sentinel.next, index);

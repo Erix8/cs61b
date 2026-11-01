@@ -99,6 +99,20 @@ public class LinkedListDeque61BTest {
     }
 
     @Test
+    public void removeFirstFromEmptyTest() {
+        // Check that removeFirst works on empty deque.
+        Deque61B<Integer> lld = createEmptyDeque();
+        assertThat(lld.removeFirst()).isNull();
+    }
+
+    @Test
+    public void removeLastFromEmptyTest() {
+        // Check that removeLast works on empty deque.
+        Deque61B<Integer> lld = createEmptyDeque();
+        assertThat(lld.removeLast()).isNull();
+    }
+
+    @Test
     public void removeFirstToEmptyTest() {
         // Add some elements to a deque and remove all of them except one.
         // Check that removeFirst works.
@@ -176,21 +190,18 @@ public class LinkedListDeque61BTest {
     public void getValidTest() {
         // Check that get works on a valid index.
         Deque61B<Integer> lld = createTestDeque();
+        assertThat(lld.get(0)).isEqualTo(41);
         assertThat(lld.get(1)).isEqualTo(42);
+        assertThat(lld.get(2)).isEqualTo(43);
     }
 
     @Test
-    public void getOOBLargeTest() {
-        // Check for get intended behavior on a large, out of bounds index.
+    public void getOOBEdgeTest() {
+        // Check for get intended behavior on out-of-bounds index.
         Deque61B<Integer> lld = createTestDeque();
-        assertThat(lld.get(1024)).isNull();
-    }
-
-    @Test
-    public void getOOBNegTest() {
-        // Check for get intended behavior on a negative index.
-        Deque61B<Integer> lld = createTestDeque();
+        assertThat(lld.get(lld.size())).isNull();
         assertThat(lld.get(-1)).isNull();
+        assertThat(lld.get(1024)).isNull();
     }
 
     @Test
@@ -226,6 +237,16 @@ public class LinkedListDeque61BTest {
         // toList works with non-empty deque
         Deque61B<Integer> lld = createTestDeque();
         assertThat(lld.toList()).isEqualTo(answerList);
+    }
+
+    @Test
+    public void toListDequeIntactTest() {
+        // toList not change original deque
+        Deque61B<Integer> lld = createTestDeque();
+        assertThat(lld.toList()).isEqualTo(answerList);
+        assertThat(lld.get(0)).isEqualTo(41);
+        assertThat(lld.get(1)).isEqualTo(42);
+        assertThat(lld.get(2)).isEqualTo(43);
     }
 
     @Test
