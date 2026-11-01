@@ -1,10 +1,8 @@
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static com.google.common.truth.Truth.assertThat;
-import static com.google.common.truth.Truth.assertWithMessage;
 
 /** Performs some basic linked list tests. */
 public class LinkedListDeque61BTest {
@@ -31,7 +29,8 @@ public class LinkedListDeque61BTest {
     }
 
     @Test
-    public void addFirstBasicTest() {
+    public void addFirstFromEmptyTest() {
+        // Check addFirst on an empty deque.
         Deque61B<Integer> lld = createEmptyDeque();
         lld.addFirst(43);
         lld.addFirst(42);
@@ -40,28 +39,13 @@ public class LinkedListDeque61BTest {
     }
 
     @Test
-    public void addLastBasicTest() {
+    public void addLastFromEmptyTest() {
+        // Check addLast on an empty deque.
         Deque61B<Integer> lld = createEmptyDeque();
         lld.addLast(41);
         lld.addLast(42);
         lld.addLast(43);
         assertThat(lld.toList()).isEqualTo(answerList);
-    }
-
-    @Test
-    public void addFirstFromEmptyTest() {
-        // Check addFirst on an empty deque.
-        Deque61B<Integer> lld = createEmptyDeque();
-        lld.addFirst(42);
-        assertThat(lld.toList()).containsExactly(42).inOrder();
-    }
-
-    @Test
-    public void addLastFromEmptyTest() {
-        // Check addLast on an empty deque.
-        Deque61B<Integer> lld = createEmptyDeque();
-        lld.addLast(42);
-        assertThat(lld.toList()).containsExactly(42).inOrder();
     }
 
     @Test
