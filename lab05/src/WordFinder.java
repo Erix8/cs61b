@@ -1,6 +1,7 @@
 import edu.princeton.cs.algs4.In;
 
 import java.util.Comparator;
+import java.util.List;
 
 public class WordFinder {
     /**
@@ -24,15 +25,10 @@ public class WordFinder {
     public static void main(String[] args) {
         In in = new In("data/mobydick.txt");
         String[] words = in.readAllStrings();
-
-        // TODO: Print only the word with the most lower case vowels.
-        //       Use your findMax method!
-        //
-        //       Start by creating a Comparator that compares based on lower case vowels.
-        Comparator<String> vowelComparator = null;
-
+        Comparator<String> vowelComparator = WordComparators.getCharListComparator(List.of('a', 'e', 'i', 'o', 'u'));
+        IO.println(findMax(words,vowelComparator));
         // Optional task: Play around with lists of words from Wikipedia articles.
-        // String[] zebraWords = ParseUtils.fetchWords("https://en.wikipedia.org/wiki/zebra");
-        // System.out.println(findMax(zebraWords, vowelComparator));
+        String[] zebraWords = ParseUtils.fetchWords("https://en.wikipedia.org/wiki/zebra");
+        IO.println(findMax(zebraWords, vowelComparator));
     }
 }
