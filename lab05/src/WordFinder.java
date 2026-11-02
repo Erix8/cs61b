@@ -11,7 +11,14 @@ public class WordFinder {
      */
     public static String findMax(String[] strings, Comparator<String> c) {
         // TODO: Implement this.
-        return null;
+        String maxString = "";
+        for (String s: strings) {
+            int result = c.compare(maxString, s);
+            if(result < 0) {
+                maxString = s;
+            }
+        }
+        return maxString;
     }
 
     public static void main(String[] args) {
