@@ -1,37 +1,73 @@
 import edu.princeton.cs.algs4.WeightedQuickUnionUF;
 
 public class Percolation {
-    // TODO: Add any necessary instance variables.
+    private final boolean[][] grid;
+    private final WeightedQuickUnionUF percolateUF;
+    private final WeightedQuickUnionUF fullUF;
+    private final int SIZE, TOP, BOTTOM;
+    private int numberOfOpenSites;
+
+    private boolean checkIndex(int row, int col) {
+        return row >= 0 && row < SIZE && col >= 0 && col < SIZE;
+    }
+
+    private int rcTo1D(int row, int col) {
+        return row * SIZE + col;
+    }
+
+    private void unionNeighbor(int r, int c, int nr, int nc) {
+        if (checkIndex(nr, nc) && grid[nr][nc]) {
+            percolateUF.union(rcTo1D(r, c), rcTo1D(nr, nc));
+            fullUF.union(rcTo1D(r, c), rcTo1D(nr, nc));
+        }
+    }
 
     public Percolation(int N) {
-        // TODO: Fill in this constructor.
+        SIZE = N;
+        TOP = N * (N - 1) + N;
+        BOTTOM = N * (N - 1) + N + 1;
+        grid = new boolean[N][N];
+        percolateUF = new WeightedQuickUnionUF(N * N + 2);
+        fullUF = new WeightedQuickUnionUF(N * N + 1);
+
+        for (int col = 0; col < N; ++col) {
+            percolateUF.union(TOP, rcTo1D(0, col));
+            percolateUF.union(BOTTOM, rcTo1D(N - 1, col));
+            fullUF.union(TOP, rcTo1D(0, col));
+        }
     }
 
     public void open(int row, int col) {
-        // TODO: Fill in this method.
+        if (!checkIndex(row, col)) {
+            throw new IndexOutOfBoundsException("Index (" + row + ", " + col + ") is out of bounds.");
+        }
+        numberOfOpenSites += 1;
+        grid[row][col] = true;
+        unionNeighbor(row, col, row - 1, col);
+        unionNeighbor(row, col, row + 1, col);
+        unionNeighbor(row, col, row, col - 1);
+        unionNeighbor(row, col, row, col + 1);
     }
 
     public boolean isOpen(int row, int col) {
-        // TODO: Fill in this method.
-        return false;
+        if (!checkIndex(row, col)) {
+            throw new IndexOutOfBoundsException("Index (" + row + ", " + col + ") is out of bounds.");
+        }
+        return grid[row][col];
     }
 
     public boolean isFull(int row, int col) {
-        // TODO: Fill in this method.
-        return false;
+        if (!checkIndex(row, col)) {
+            throw new IndexOutOfBoundsException("Index (" + row + ", " + col + ") is out of bounds.");
+        }
+        return grid[row][col] && fullUF.find(TOP) == fullUF.find(rcTo1D(row, col));
     }
 
     public int numberOfOpenSites() {
-        // TODO: Fill in this method.
-        return 0;
+        return numberOfOpenSites;
     }
 
     public boolean percolates() {
-        // TODO: Fill in this method.
-        return false;
+        return percolateUF.find(TOP) == percolateUF.find(BOTTOM);
     }
-
-    // TODO: Add any useful helper methods (we highly recommend this!).
-    // TODO: Remove all TODO comments before submitting.
-
 }
