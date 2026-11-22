@@ -1,6 +1,10 @@
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayDeque;
+import java.util.Queue;
+
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class PercolationTest {
@@ -200,6 +204,41 @@ public class PercolationTest {
         assertThat(p.percolates()).isTrue();
         assertThat(p.isOpen(2, 2)).isTrue();
         assertThat(p.isFull(2, 2)).isFalse();
+    }
+
+    @Test
+    public void disconnectedBottomComponentStaysUnfilledUntilConnected() {
+        Percolation p = new Percolation(4);
+        p.open(0, 0);
+        p.open(1, 0);
+        p.open(2, 0);
+        p.open(3, 0);
+        p.open(3, 3);
+        p.open(2, 3);
+        p.open(1, 3);
+        assertThat(p.percolates()).isTrue();
+        assertThat(p.isFull(3, 3)).isFalse();
+        assertThat(p.isFull(2, 3)).isFalse();
+        assertThat(p.isFull(1, 3)).isFalse();
+
+        p.open(0, 3);
+        assertThat(p.isFull(3, 3)).isTrue();
+        assertThat(p.isFull(2, 3)).isTrue();
+        assertThat(p.isFull(1, 3)).isTrue();
+    }
+
+    @Test
+    public void failedOperationsDoNotChangeAnExistingGrid() {
+        Percolation p = new Percolation(2);
+        p.open(0, 1);
+        p.open(1, 1);
+        Cell[][] before = getState(2, p);
+        assertThrows(IndexOutOfBoundsException.class, () -> p.open(2, 0));
+        assertThrows(IndexOutOfBoundsException.class, () -> p.isOpen(0, -1));
+        assertThrows(IndexOutOfBoundsException.class, () -> p.isFull(-1, 0));
+        assertThat(getState(2, p)).isEqualTo(before);
+        assertThat(p.numberOfOpenSites()).isEqualTo(2);
+        assertThat(p.percolates()).isTrue();
     }
 
     @Test
