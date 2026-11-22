@@ -3,16 +3,25 @@ import edu.princeton.cs.algs4.WeightedQuickUnionUF;
 public class Percolation {
     private final boolean[][] grid;
     private final WeightedQuickUnionUF percolateUF;
+    // No virtual bottom in fullUF, so bottom-connected sites cannot cause backwash.
     private final WeightedQuickUnionUF fullUF;
-    private final int SIZE, TOP, BOTTOM;
+    private final int size;
+    private final int top;
+    private final int bottom;
     private int numberOfOpenSites;
 
     private boolean checkIndex(int row, int col) {
-        return row >= 0 && row < SIZE && col >= 0 && col < SIZE;
+        return row >= 0 && row < size && col >= 0 && col < size;
+    }
+
+    private void validateIndex(int row, int col) {
+        if (!checkIndex(row, col)) {
+            throw new IndexOutOfBoundsException("Index (" + row + ", " + col + ") is out of bounds.");
+        }
     }
 
     private int rcTo1D(int row, int col) {
-        return row * SIZE + col;
+        return row * size + col;
     }
 
     private void unionNeighbor(int r, int c, int nr, int nc) {
@@ -24,20 +33,18 @@ public class Percolation {
 
     public Percolation(int N) {
         if (N <= 0) {
-            throw new IllegalArgumentException("N must grater than 0. Provided: " + N);
+            throw new IllegalArgumentException("N must be greater than 0. Provided: " + N);
         }
-        SIZE = N;
-        TOP = N * (N - 1) + N;
-        BOTTOM = N * (N - 1) + N + 1;
+        size = N;
+        top = N * N;
+        bottom = N * N + 1;
         grid = new boolean[N][N];
         percolateUF = new WeightedQuickUnionUF(N * N + 2);
         fullUF = new WeightedQuickUnionUF(N * N + 1);
     }
 
     public void open(int row, int col) {
-        if (!checkIndex(row, col)) {
-            throw new IndexOutOfBoundsException("Index (" + row + ", " + col + ") is out of bounds.");
-        }
+        validateIndex(row, col);
         // Same site should not open twice.
         if (grid[row][col]) {
             return;
@@ -46,11 +53,11 @@ public class Percolation {
         grid[row][col] = true;
         int site = rcTo1D(row, col);
         if (row == 0) {
-            percolateUF.union(TOP, site);
-            fullUF.union(TOP, site);
+            percolateUF.union(top, site);
+            fullUF.union(top, site);
         }
-        if (row == SIZE - 1) {
-            percolateUF.union(BOTTOM, site);
+        if (row == size - 1) {
+            percolateUF.union(bottom, site);
         }
         unionNeighbor(row, col, row - 1, col);
         unionNeighbor(row, col, row + 1, col);
@@ -59,17 +66,13 @@ public class Percolation {
     }
 
     public boolean isOpen(int row, int col) {
-        if (!checkIndex(row, col)) {
-            throw new IndexOutOfBoundsException("Index (" + row + ", " + col + ") is out of bounds.");
-        }
+        validateIndex(row, col);
         return grid[row][col];
     }
 
     public boolean isFull(int row, int col) {
-        if (!checkIndex(row, col)) {
-            throw new IndexOutOfBoundsException("Index (" + row + ", " + col + ") is out of bounds.");
-        }
-        return grid[row][col] && fullUF.find(TOP) == fullUF.find(rcTo1D(row, col));
+        validateIndex(row, col);
+        return grid[row][col] && fullUF.find(top) == fullUF.find(rcTo1D(row, col));
     }
 
     public int numberOfOpenSites() {
@@ -77,6 +80,6 @@ public class Percolation {
     }
 
     public boolean percolates() {
-        return percolateUF.find(TOP) == percolateUF.find(BOTTOM);
+        return percolateUF.find(top) == percolateUF.find(bottom);
     }
 }
