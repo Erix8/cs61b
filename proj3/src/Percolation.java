@@ -32,12 +32,6 @@ public class Percolation {
         grid = new boolean[N][N];
         percolateUF = new WeightedQuickUnionUF(N * N + 2);
         fullUF = new WeightedQuickUnionUF(N * N + 1);
-
-        for (int col = 0; col < N; ++col) {
-            percolateUF.union(TOP, rcTo1D(0, col));
-            percolateUF.union(BOTTOM, rcTo1D(N - 1, col));
-            fullUF.union(TOP, rcTo1D(0, col));
-        }
     }
 
     public void open(int row, int col) {
@@ -50,6 +44,14 @@ public class Percolation {
         }
         numberOfOpenSites += 1;
         grid[row][col] = true;
+        int site = rcTo1D(row, col);
+        if (row == 0) {
+            percolateUF.union(TOP, site);
+            fullUF.union(TOP, site);
+        }
+        if (row == SIZE - 1) {
+            percolateUF.union(BOTTOM, site);
+        }
         unionNeighbor(row, col, row - 1, col);
         unionNeighbor(row, col, row + 1, col);
         unionNeighbor(row, col, row, col - 1);
