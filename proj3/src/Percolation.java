@@ -23,6 +23,9 @@ public class Percolation {
     }
 
     public Percolation(int N) {
+        if (N <= 0) {
+            throw new IllegalArgumentException("N must grater than 0. Provided: " + N);
+        }
         SIZE = N;
         TOP = N * (N - 1) + N;
         BOTTOM = N * (N - 1) + N + 1;
