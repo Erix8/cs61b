@@ -44,6 +44,10 @@ public class Percolation {
         if (!checkIndex(row, col)) {
             throw new IndexOutOfBoundsException("Index (" + row + ", " + col + ") is out of bounds.");
         }
+        // Same site should not open twice.
+        if (grid[row][col]) {
+            return;
+        }
         numberOfOpenSites += 1;
         grid[row][col] = true;
         unionNeighbor(row, col, row - 1, col);
