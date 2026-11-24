@@ -33,10 +33,13 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         if (n == null) {
             return new BSTNode(key, value);
         }
-        if (key.compareTo(n.key) < 0) {
+        int cmp = key.compareTo(n.key);
+        if (cmp < 0) {
             n.left = insert(n.left, key, value);
-        } else if (key.compareTo(n.key) > 0) {
+        } else if (cmp > 0) {
             n.right = insert(n.right, key, value);
+        } else {
+            n.val = value;
         }
         return n;
     }
@@ -67,7 +70,7 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         if (n != null) {
             n.val = value;
         } else {
-            insert(root, key, value);
+            root = insert(root, key, value);
             size += 1;
         }
     }
