@@ -81,23 +81,30 @@ public class TimeSeriesTest {
         catPopulation.put(1992, 100.0);
         catPopulation.put(1994, 200.0);
 
-        TimeSeries catCopyOne = new TimeSeries(catPopulation, 1991, 1993);
+        TimeSeries catCopy = new TimeSeries(catPopulation, 1991, 1993);
 
         for (int i = 1991; i < 1993; i += 1) {
-            assertThat(catCopyOne.get(i)).isWithin(1E-10).of(catPopulation.get(i));
+            assertThat(catCopy.get(i)).isWithin(1E-10).of(catPopulation.get(i));
         }
-        assertThat(catCopyOne.get(1993)).isNull();
+        assertThat(catCopy.get(1993)).isNull();
         assertThat(catPopulation.get(1993)).isNull();
-        assertThat(catCopyOne.get(1994)).isNull();
+        assertThat(catCopy.get(1994)).isNull();
         assertThat(catPopulation.get(1994)).isWithin(1E-10).of(200.0);
 
-        catCopyOne.put(1993, 300.00);
-        assertThat(catCopyOne.get(1993)).isWithin(1E-10).of(300.0);
+        catCopy.put(1993, 300.00);
+        assertThat(catCopy.get(1993)).isWithin(1E-10).of(300.0);
         assertThat(catPopulation.get(1993)).isNull();
 
         catPopulation.put(1991, 50.0);
-        assertThat(catCopyOne.get(1991)).isWithin(1E-10).of(0.0);
+        assertThat(catCopy.get(1991)).isWithin(1E-10).of(0.0);
         assertThat(catPopulation.get(1991)).isWithin(1E-10).of(50.0);
+
+        TimeSeries catCopyOne = new TimeSeries(catPopulation, 1991, 1991);
+        assertThat(catCopyOne.get(1991)).isWithin(1E-10).of(catPopulation.get(1991));
+
+        TimeSeries catCopyNull = new TimeSeries(catPopulation, 1995, 1997);
+        assertThat(catCopyNull.years()).isEmpty();
+        assertThat(catCopyNull.data()).isEmpty();
     }
 
     @Test
@@ -192,7 +199,8 @@ public class TimeSeriesTest {
         expectedDogData.add(400.0);
         expectedDogData.add(500.0);
 
-        catPopulation.plus(dogPopulation);
+        TimeSeries result = catPopulation.plus(dogPopulation);
+        result.put(1994, 900.00);
 
         // TimeSeries.years is robust after TimeSeries.plus
         assertThat(catPopulation.years()).isEqualTo(expectedCatYears);
@@ -312,7 +320,8 @@ public class TimeSeriesTest {
         expectedDogData.add(400.0);
         expectedDogData.add(400.0);
 
-        catPopulation.dividedBy(dogPopulation);
+        TimeSeries result = catPopulation.dividedBy(dogPopulation);
+        result.put(1991, 900.00);
 
         // TimeSeries.years is robust after TimeSeries.plus
         assertThat(catPopulation.years()).isEqualTo(expectedCatYears);
@@ -354,7 +363,10 @@ public class TimeSeriesTest {
         assertThat(catPopulation.data()).isEmpty();
 
         TimeSeries totalPopulation = catPopulation.plus(dogPopulation);
+        TimeSeries totalPopulationReversed = dogPopulation.plus(catPopulation);
         TimeSeries dividedPopulation = catPopulation.dividedBy(dogPopulation);
+        assertThrows(IllegalArgumentException.class,
+                () -> dogPopulation.dividedBy(catPopulation));
 
         List<Integer> expectedYears = new ArrayList<>();
         expectedYears.add(1991);
@@ -364,7 +376,8 @@ public class TimeSeriesTest {
 
         assertThat(totalPopulation.years()).isEqualTo(expectedYears);
         for (int i = 0; i < expectedTotal.size(); i += 1) {
-            assertThat(dogPopulation.data().get(i)).isWithin(1E-10).of(expectedTotal.get(i));
+            assertThat(totalPopulation.data().get(i)).isWithin(1E-10).of(expectedTotal.get(i));
+            assertThat(totalPopulationReversed.data().get(i)).isWithin(1E-10).of(expectedTotal.get(i));
         }
         assertThat(dividedPopulation.years()).isEmpty();
         assertThat(dividedPopulation.data()).isEmpty();
