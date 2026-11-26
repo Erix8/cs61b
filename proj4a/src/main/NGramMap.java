@@ -19,8 +19,6 @@ import static main.TimeSeries.MIN_YEAR;
  * @author Josh Hug
  */
 public class NGramMap {
-
-    // TODO: Add any necessary static/instance variables.
     private final HashMap<String, TimeSeries> wordCounts;
     private final TimeSeries yearCounts;
 
@@ -101,7 +99,7 @@ public class NGramMap {
      * TimeSeries.
      */
     public TimeSeries weightHistory(String word, int startYear, int endYear) {
-        TimeSeries ts = wordCounts.get(word);
+        TimeSeries ts = countHistory(word, startYear, endYear);
         return ts != null ? ts.dividedBy(yearCounts) : new TimeSeries();
     }
 
@@ -135,7 +133,4 @@ public class NGramMap {
     public TimeSeries summedWeightHistory(Collection<String> words) {
         return summedWeightHistory(words, MIN_YEAR, MAX_YEAR);
     }
-
-    // TODO: Add any private helper methods.
-    // TODO: Remove all TODO comments before submitting.
 }
