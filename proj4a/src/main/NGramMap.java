@@ -1,6 +1,9 @@
 package main;
 
+import edu.princeton.cs.algs4.In;
+
 import java.util.Collection;
+import java.util.HashMap;
 
 import static main.TimeSeries.MAX_YEAR;
 import static main.TimeSeries.MIN_YEAR;
@@ -18,12 +21,49 @@ import static main.TimeSeries.MIN_YEAR;
 public class NGramMap {
 
     // TODO: Add any necessary static/instance variables.
+    private final HashMap<String, TimeSeries> wordCounts;
+    private final TimeSeries yearCounts;
 
     /**
      * Constructs an NGramMap from WORDHISTORYFILENAME and YEARHISTORYFILENAME.
      */
     public NGramMap(String wordHistoryFilename, String yearHistoryFilename) {
-        // TODO: Fill in this constructor. See the "NGramMap Tips" section of the spec for help.
+        wordCounts = new HashMap<>();
+        In wordHistoryFile = new In(wordHistoryFilename);
+        initWordCounts(wordHistoryFile);
+
+        yearCounts = new TimeSeries();
+        In yearHistoryFile = new In(yearHistoryFilename);
+        initYearCounts(yearHistoryFile);
+    }
+
+    private void initWordCounts(In in) {
+        while (!in.isEmpty()) {
+            String nextLine = in.readLine();
+            String[] splitLine = nextLine.split("\t");
+
+            String word  = splitLine[0];
+            int year = Integer.parseInt(splitLine[1]);
+            double counts = Double.parseDouble(splitLine[2]);
+            TimeSeries ts = wordCounts.get(word);
+
+            if (ts == null) {
+                ts = new TimeSeries();
+                wordCounts.put(word, ts);
+            }
+            ts.put(year, counts);
+        }
+    }
+
+    private void initYearCounts(In in) {
+        while (!in.isEmpty()) {
+            String nextLine = in.readLine();
+            String[] splitLine = nextLine.split(",");
+
+            int year = Integer.parseInt(splitLine[0]);
+            double counts = Double.parseDouble(splitLine[1]);
+            yearCounts.put(year, counts);
+        }
     }
 
     /**
