@@ -1,5 +1,3 @@
-
-/*
 import browser.NgordnetQuery;
 import main.HistoryTextHandler;
 import main.NGramMap;
@@ -9,13 +7,10 @@ import java.util.List;
 
 import static main.Main.*;
 import static com.google.common.truth.Truth.assertThat;
- */
 
-// uncomment this test whenever you are ready!
 public class HistoryTextHandlerTest {
-    /*
     @Test
-    public void testHandle() {
+    public void testHandleBasic() {
         NGramMap ngm = new NGramMap(WORD_HISTORY_SIZE3_FILE, YEAR_HISTORY_FILE);
         HistoryTextHandler handler = new HistoryTextHandler(ngm);
         NgordnetQuery query = new NgordnetQuery(List.of("request", "airport"), 2006, 2007, 0);
@@ -26,5 +21,17 @@ public class HistoryTextHandlerTest {
                 """;
         assertThat(actual).isEqualTo(expected);
     }
-    */
+
+    @Test
+    public void testHandleInvalid() {
+        NGramMap ngm = new NGramMap(WORD_HISTORY_SIZE3_FILE, YEAR_HISTORY_FILE);
+        HistoryTextHandler handler = new HistoryTextHandler(ngm);
+        NgordnetQuery query = new NgordnetQuery(List.of("invalid", "airport"), 2005, 2006, 0);
+        String actual = handler.handle(query);
+        String expected = """
+                invalid: {}
+                airport: {}
+                """;
+        assertThat(actual).isEqualTo(expected);
+    }
 }
