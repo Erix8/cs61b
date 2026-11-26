@@ -123,7 +123,7 @@ public class NGramMap {
                                           int startYear, int endYear) {
         TimeSeries ts = new TimeSeries();
         for (String word: words) {
-            ts.plus(weightHistory(word, startYear, endYear));
+            ts = ts.plus(weightHistory(word, startYear, endYear));
         }
         return ts;
     }
