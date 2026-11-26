@@ -8,9 +8,9 @@ import java.util.List;
 public class HistoryTextHandler extends NgordnetQueryHandler {
     private final NGramMap map;
 
-    public HistoryTextHandler(NGramMap m) {
+    public HistoryTextHandler(NGramMap map) {
         super();
-        map = m;
+        this.map = map;
     }
 
     @Override

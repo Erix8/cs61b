@@ -1,6 +1,5 @@
 package main;
 
-import demo.DummyHistoryHandler;
 import org.slf4j.LoggerFactory;
 
 import browser.NgordnetServer;
@@ -22,7 +21,7 @@ public class Main {
         NgordnetServer hns = new NgordnetServer();
         NGramMap ngm = new NGramMap(WORD_HISTORY_SIZE14377_FILE, YEAR_HISTORY_FILE);
 
-        hns.register("history", new DummyHistoryHandler());
+        hns.register("history", new HistoryHandler(ngm));
         hns.register("historytext", new HistoryTextHandler(ngm));
         hns.startUp();
 
