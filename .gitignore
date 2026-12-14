@@ -54,10 +54,10 @@
 **/.idea/**/gradle.xml
 **/.idea/**/libraries
 
-# Project 2
-proj4*/data/
-proj4*/*.zip
-proj4*/*.txt
+# Project 4
+proj/proj4*/data/
+proj/proj4*/*.zip
+proj/proj4*/*.txt
 
 # Library
 *.jar
