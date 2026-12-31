@@ -3,9 +3,7 @@ package lab10algorithms;
 import lab10lib.ExtrinsicMinPQ;
 import lab10lib.Lab10Graph;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /** Computes shortest paths from a single source node of a Lab10Graph using
  *  Dijkstra's algorithm, treating each edge weight as a distance.
@@ -43,23 +41,39 @@ public class Lab10Dijkstras {
             fringe.add(node, Integer.MAX_VALUE);
         }
         distTo.put(source, 0);
+        edgeTo.put(source, source);
         fringe.changePriority(source, 0);
 
-        // TODO: Fill in the rest of Dijkstra's algorithm.
+        while (fringe.size() > 0) {
+            String u = fringe.removeSmallest();
+            if (distTo.get(u) == Integer.MAX_VALUE) {
+                break;
+            }
+            for (String v: g.neighbors(u)) {
+                if (distTo.get(u) + g.edgeWeight(u, v) < distTo.get(v)) {
+                    distTo.put(v, distTo.get(u) + g.edgeWeight(u, v));
+                    edgeTo.put(v, u);
+                    if (fringe.contains(v)) {
+                        fringe.changePriority(v, distTo.get(v));
+                    }
+                }
+            }
+        }
     }
 
     /** Returns true if there is a path from the source to v. The source
      *  always has a path to itself. */
     public boolean hasPathTo(String v) {
-        // TODO: Replace this with your implementation.
-        return false;
+        return distTo.get(v) != Integer.MAX_VALUE;
     }
 
     /** Returns the total weight of the shortest path from the source to v.
      *  Throws IllegalArgumentException if there is no path to v. */
     public int distTo(String v) {
-        // TODO: Replace this with your implementation.
-        return 0;
+        if (distTo.get(v) == Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("there is no path to " + v);
+        }
+        return distTo.get(v);
     }
 
     /** Returns the shortest path from the source to v as a list of nodes,
@@ -67,7 +81,15 @@ public class Lab10Dijkstras {
      *  itself is the one-element list [source].
      *  Throws IllegalArgumentException if there is no path to v. */
     public List<String> shortestPathTo(String v) {
-        // TODO: Replace this with your implementation.
-        return null;
+        if (!edgeTo.containsKey(v)) {
+            throw new IllegalArgumentException("there is no path to " + v);
+        }
+        List<String> path = new ArrayList<>();
+        path.add(v);
+        while (!Objects.equals(v, source)) {
+            v = edgeTo.get(v);
+            path.add(v);
+        }
+        return path.reversed();
     }
 }
