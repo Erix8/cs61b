@@ -2,7 +2,7 @@ package lab9algorithms;
 
 import lab9lib.Lab9Graph;
 
-import java.util.List;
+import java.util.*;
 
 /** Breadth first search on a Lab9Graph from a single start node.
  *
@@ -13,6 +13,12 @@ import java.util.List;
  *  queue in the order given by g.neighbors(). */
 public class Lab9BFS {
     private final Lab9Graph g;
+    /** The nodes visited so far. */
+    private final Set<String> marked = new HashSet<>();
+    /** Each node, added after it is removed from the queue. */
+    private final List<String> order = new ArrayList<>();
+    /** distance from start to s. */
+    private final Map<String, Integer> distTo = new HashMap<>();
 
     /** Runs breadth first search on g starting from start.
      *  Throws IllegalArgumentException if start is not a node of g. */
@@ -21,7 +27,23 @@ public class Lab9BFS {
             throw new IllegalArgumentException("no such node: " + start);
         }
         this.g = g;
-        // TODO: Replace this with your implementation.
+
+        Deque<String> deque = new ArrayDeque<>();
+        deque.addLast(start);
+        marked.add(start);
+        distTo.put(start, 0);
+
+        while (!deque.isEmpty()) {
+            String v = deque.removeFirst();
+            order.add(v);
+            for (String u: g.neighbors(v)) {
+                if (!marked.contains(u)) {
+                    marked.add(u);
+                    distTo.put(u, distTo.get(v) + 1);
+                    deque.addLast(u);
+                }
+            }
+        }
     }
 
     /** Returns true if s was reached by the search, i.e. there is a path
@@ -31,8 +53,7 @@ public class Lab9BFS {
         if (!g.nodes().contains(s)) {
             throw new IllegalArgumentException("no such node: " + s);
         }
-        // TODO: Replace this with your implementation.
-        return false;
+        return marked.contains(s);
     }
 
     /** Returns the distance from start to s, i.e. the number of edges on a
@@ -43,15 +64,13 @@ public class Lab9BFS {
         if (!g.nodes().contains(s)) {
             throw new IllegalArgumentException("no such node: " + s);
         }
-        // TODO: Replace this with your implementation.
-        return -1;
+        return distTo.getOrDefault(s, -1);
     }
 
     /** Returns the BFS order of the nodes reachable from start: the order
      *  in which nodes were removed from the queue. The first node in the
      *  list is always start. */
     public List<String> order() {
-        // TODO: Replace this with your implementation.
-        return null;
+        return new ArrayList<>(order);
     }
 }
